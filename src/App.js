@@ -2,11 +2,11 @@ import { useState, useEffect, useContext, createContext, useCallback, useRef } f
 
 // â”€â”€â”€ API SERVICE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const BASE = "http://localhost:8000/api";
-const tk   = () => localStorage.getItem("sg_token");
-const stk  = (t) => localStorage.setItem("sg_token", t);
+const tk = () => localStorage.getItem("sg_token");
+const stk = (t) => localStorage.setItem("sg_token", t);
 const clTk = () => localStorage.removeItem("sg_token");
-const stUsr= (u) => localStorage.setItem("sg_user", JSON.stringify(u));
-const clUsr= () => localStorage.removeItem("sg_user");
+const stUsr = (u) => localStorage.setItem("sg_user", JSON.stringify(u));
+const clUsr = () => localStorage.removeItem("sg_user");
 const gUsr = () => { try { return JSON.parse(localStorage.getItem("sg_user")); } catch { return null; } };
 
 async function req(method, path, body = null, isForm = false) {
@@ -22,94 +22,94 @@ async function req(method, path, body = null, isForm = false) {
   return data;
 }
 
-const qs  = (p, params = {}) => { const q = new URLSearchParams(params).toString(); return req("GET", q ? `${p}?${q}` : p); };
-const ps  = (p, b) => req("POST", p, b);
-const pu  = (p, b) => req("PUT",  p, b);
-const dl  = (p)   => req("DELETE", p);
-const pf  = (p, b) => req("POST", p, b, true);
+const qs = (p, params = {}) => { const q = new URLSearchParams(params).toString(); return req("GET", q ? `${p}?${q}` : p); };
+const ps = (p, b) => req("POST", p, b);
+const pu = (p, b) => req("PUT", p, b);
+const dl = (p) => req("DELETE", p);
+const pf = (p, b) => req("POST", p, b, true);
 
 const API = {
   auth: {
-    login:    (b) => ps("/login", b),
-    logout:   ()  => ps("/logout"),
-    me:       ()  => qs("/me"),
-    profile:  (b) => pu("/profile", b),
+    login: (b) => ps("/login", b),
+    logout: () => ps("/logout"),
+    me: () => qs("/me"),
+    profile: (b) => pu("/profile", b),
     changePw: (b) => ps("/change-password", b),
   },
   franchise: {
-    list:      (p) => qs("/franchises", p),
-    get:       (id)=> qs(`/franchises/${id}`),
-    create:    (b) => ps("/franchises", b),
-    update:    (id,b) => pu(`/franchises/${id}`, b),
-    delete:    (id)   => dl(`/franchises/${id}`),
-    dashboard: (id)   => qs(`/franchises/${id}/dashboard`),
-    stats:     ()     => qs("/dashboard/stats"),
+    list: (p) => qs("/franchises", p),
+    get: (id) => qs(`/franchises/${id}`),
+    create: (b) => ps("/franchises", b),
+    update: (id, b) => pu(`/franchises/${id}`, b),
+    delete: (id) => dl(`/franchises/${id}`),
+    dashboard: (id) => qs(`/franchises/${id}/dashboard`),
+    stats: () => qs("/dashboard/stats"),
   },
   employee: {
-    list:   (p)    => qs("/employees", p),
-    get:    (id)   => qs(`/employees/${id}`),
-    create: (b)    => ps("/employees", b),
-    update: (id,b) => pu(`/employees/${id}`, b),
-    delete: (id)   => dl(`/employees/${id}`),
+    list: (p) => qs("/employees", p),
+    get: (id) => qs(`/employees/${id}`),
+    create: (b) => ps("/employees", b),
+    update: (id, b) => pu(`/employees/${id}`, b),
+    delete: (id) => dl(`/employees/${id}`),
   },
   attendance: {
-    list:    (p)    => qs("/attendance", p),
-    create:  (b)    => ps("/attendance", b),
-    update:  (id,b) => pu(`/attendance/${id}`, b),
-    delete:  (id)   => dl(`/attendance/${id}`),
-    today:   (p)    => qs("/attendance/today", p),
-    summary: (p)    => qs("/attendance/summary", p),
-    monthly: (eId,m,y) => qs(`/attendance/employee/${eId}/${m}/${y}`),
+    list: (p) => qs("/attendance", p),
+    create: (b) => ps("/attendance", b),
+    update: (id, b) => pu(`/attendance/${id}`, b),
+    delete: (id) => dl(`/attendance/${id}`),
+    today: (p) => qs("/attendance/today", p),
+    summary: (p) => qs("/attendance/summary", p),
+    monthly: (eId, m, y) => qs(`/attendance/employee/${eId}/${m}/${y}`),
   },
   inventory: {
-    list:      (p)    => qs("/inventory", p),
-    get:       (id)   => qs(`/inventory/${id}`),
-    create:    (b)    => ps("/inventory", b),
-    update:    (id,b) => pu(`/inventory/${id}`, b),
-    delete:    (id)   => dl(`/inventory/${id}`),
-    stock:     (id,b) => ps(`/inventory/${id}/stock`, b),
-    history:   (id)   => qs(`/inventory/${id}/history`),
-    lowStock:  (p)    => qs("/inventory/low-stock", p),
+    list: (p) => qs("/inventory", p),
+    get: (id) => qs(`/inventory/${id}`),
+    create: (b) => ps("/inventory", b),
+    update: (id, b) => pu(`/inventory/${id}`, b),
+    delete: (id) => dl(`/inventory/${id}`),
+    stock: (id, b) => ps(`/inventory/${id}/stock`, b),
+    history: (id) => qs(`/inventory/${id}/history`),
+    lowStock: (p) => qs("/inventory/low-stock", p),
   },
   expense: {
-    list:    (p)      => qs("/expenses", p),
-    get:     (id)     => qs(`/expenses/${id}`),
-    create:  (fd)     => pf("/expenses", fd),
-    update:  (id,fd)  => pf(`/expenses/${id}`, fd),
-    delete:  (id)     => dl(`/expenses/${id}`),
-    approve: (id)     => ps(`/expenses/${id}/approve`),
-    reject:  (id,r)   => ps(`/expenses/${id}/reject`, { reason: r }),
-    cats:    ()       => qs("/expense-categories"),
+    list: (p) => qs("/expenses", p),
+    get: (id) => qs(`/expenses/${id}`),
+    create: (fd) => pf("/expenses", fd),
+    update: (id, fd) => pf(`/expenses/${id}`, fd),
+    delete: (id) => dl(`/expenses/${id}`),
+    approve: (id) => ps(`/expenses/${id}/approve`),
+    reject: (id, r) => ps(`/expenses/${id}/reject`, { reason: r }),
+    cats: () => qs("/expense-categories"),
   },
   salary: {
-    list:     (p)      => qs("/salary", p),
-    create:   (b)      => ps("/salary", b),
-    update:   (id,b)   => pu(`/salary/${id}`, b),
-    generate: (b)      => ps("/salary/generate", b),
-    markPaid: (id,pm)  => ps(`/salary/${id}/mark-paid`, { payment_mode: pm }),
-    bulk:     (ids,pm) => ps("/salary/bulk-disburse", { ids, payment_mode: pm }),
+    list: (p) => qs("/salary", p),
+    create: (b) => ps("/salary", b),
+    update: (id, b) => pu(`/salary/${id}`, b),
+    generate: (b) => ps("/salary/generate", b),
+    markPaid: (id, pm) => ps(`/salary/${id}/mark-paid`, { payment_mode: pm }),
+    bulk: (ids, pm) => ps("/salary/bulk-disburse", { ids, payment_mode: pm }),
   },
   sales: {
-    list:    (p)    => qs("/sales", p),
-    create:  (b)    => ps("/sales", b),
-    update:  (id,b) => pu(`/sales/${id}`, b),
-    delete:  (id)   => dl(`/sales/${id}`),
-    monthly: (p)    => qs("/sales/monthly-summary", p),
+    list: (p) => qs("/sales", p),
+    create: (b) => ps("/sales", b),
+    update: (id, b) => pu(`/sales/${id}`, b),
+    delete: (id) => dl(`/sales/${id}`),
+    monthly: (p) => qs("/sales/monthly-summary", p),
   },
   reports: {
-    network:    (p)      => qs("/reports/network", p),
-    profitLoss: (p)      => qs("/reports/profit-loss", p),
-    salary:     (m,y,p)  => qs(`/reports/salary/${m}/${y}`, p),
-    attendance: (p)      => qs("/reports/attendance", p),
-    inventory:  (p)      => qs("/reports/inventory", p),
-    franchise:  (id,p)   => qs(`/reports/franchise/${id}`, p),
+    network: (p) => qs("/reports/network", p),
+    profitLoss: (p) => qs("/reports/profit-loss", p),
+    salary: (m, y, p) => qs(`/reports/salary/${m}/${y}`, p),
+    attendance: (p) => qs("/reports/attendance", p),
+    inventory: (p) => qs("/reports/inventory", p),
+    franchise: (id, p) => qs(`/reports/franchise/${id}`, p),
   },
   users: {
-    list:   (p)    => qs("/users", p),
-    create: (b)    => ps("/users", b),
-    update: (id,b) => pu(`/users/${id}`, b),
-    delete: (id)   => dl(`/users/${id}`),
-    toggle: (id)   => ps(`/users/${id}/toggle-status`),
+    list: (p) => qs("/users", p),
+    create: (b) => ps("/users", b),
+    update: (id, b) => pu(`/users/${id}`, b),
+    delete: (id) => dl(`/users/${id}`),
+    toggle: (id) => ps(`/users/${id}/toggle-status`),
   },
 };
 
@@ -146,7 +146,7 @@ const hasPerm = (user, perm) => user ? (PERMS[user.role]?.[perm] ?? false) : fal
 // â”€â”€â”€ AUTH CONTEXT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const AuthCtx = createContext(null);
 function AuthProvider({ children }) {
-  const [user, setUser]     = useState(gUsr);
+  const [user, setUser] = useState(gUsr);
   const [loading, setLoading] = useState(!!tk());
 
   useEffect(() => {
@@ -162,7 +162,7 @@ function AuthProvider({ children }) {
   };
 
   const logout = async () => {
-    try { await API.auth.logout(); } catch {}
+    try { await API.auth.logout(); } catch { }
     clTk(); clUsr(); setUser(null);
   };
 
@@ -200,16 +200,16 @@ const useToast = () => useContext(ToastCtx);
 
 // â”€â”€â”€ HOOKS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function useApi(apiFn, deps = [], opts = {}) {
-  const [data, setData]     = useState(opts.initial ?? null);
+  const [data, setData] = useState(opts.initial ?? null);
   const [loading, setLoading] = useState(true);
-  const [error, setError]   = useState(null);
+  const [error, setError] = useState(null);
 
   const fetch = useCallback(async (...args) => {
     setLoading(true); setError(null);
     try { const d = await apiFn(...args); setData(d); return d; }
     catch (e) { setError(e.message); }
     finally { setLoading(false); }
-  // eslint-disable-next-line
+    // eslint-disable-next-line
   }, deps);
 
   useEffect(() => { fetch(); }, [fetch]);
@@ -218,25 +218,25 @@ function useApi(apiFn, deps = [], opts = {}) {
 
 // â”€â”€â”€ DESIGN TOKENS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const C = {
-  bg:        "#0A0A0F",
-  sidebar:   "#0D0D14",
-  card:      "#111118",
-  cardHov:   "#16161F",
-  border:    "#1E1E2E",
-  borderLt:  "#252535",
-  primary:   "#C8412A",
+  bg: "#0A0A0F",
+  sidebar: "#0D0D14",
+  card: "#111118",
+  cardHov: "#16161F",
+  border: "#1E1E2E",
+  borderLt: "#252535",
+  primary: "#C8412A",
   primaryLt: "#E8573E",
-  accent:    "#F5A623",
-  gold:      "#F0C040",
-  success:   "#22C55E",
-  danger:    "#EF4444",
-  warning:   "#F59E0B",
-  info:      "#3B82F6",
-  purple:    "#8B5CF6",
-  text:      "#E8E8F0",
-  textMd:    "#9090B0",
-  textSm:    "#606080",
-  white:     "#FFFFFF",
+  accent: "#F5A623",
+  gold: "#F0C040",
+  success: "#22C55E",
+  danger: "#EF4444",
+  warning: "#F59E0B",
+  info: "#3B82F6",
+  purple: "#8B5CF6",
+  text: "#E8E8F0",
+  textMd: "#9090B0",
+  textSm: "#606080",
+  white: "#FFFFFF",
 };
 
 const FONT_HEAD = "'Syne', 'Space Grotesk', sans-serif";
@@ -244,13 +244,13 @@ const FONT_BODY = "'DM Sans', 'Manrope', sans-serif";
 
 // â”€â”€â”€ UI PRIMITIVES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const Badge = ({ color = "gray", children, small }) => {
-  const map = { green: [C.success+"20", C.success], red: [C.danger+"20", C.danger], yellow: [C.warning+"20", C.warning], blue: [C.info+"20", C.info], purple: [C.purple+"20", C.purple], gold: [C.gold+"20", C.gold], gray: ["#FFFFFF10", C.textMd] };
+  const map = { green: [C.success + "20", C.success], red: [C.danger + "20", C.danger], yellow: [C.warning + "20", C.warning], blue: [C.info + "20", C.info], purple: [C.purple + "20", C.purple], gold: [C.gold + "20", C.gold], gray: ["#FFFFFF10", C.textMd] };
   const [bg, fg] = map[color] || map.gray;
   return <span style={{ background: bg, color: fg, border: `1px solid ${fg}30`, borderRadius: 6, padding: small ? "2px 7px" : "3px 10px", fontSize: small ? 11 : 12, fontWeight: 700, fontFamily: FONT_HEAD, letterSpacing: 0.3, whiteSpace: "nowrap" }}>{children}</span>;
 };
 
 const Btn = ({ children, onClick, variant = "primary", size = "md", disabled, loading: ld, full, type = "button", style: extra = {} }) => {
-  const vs = { primary: { bg: C.primary, hover: C.primaryLt, text: C.white }, secondary: { bg: C.border, hover: C.borderLt, text: C.text }, danger: { bg: C.danger+"20", hover: C.danger+"35", text: C.danger }, success: { bg: C.success+"20", hover: C.success+"35", text: C.success }, ghost: { bg: "transparent", hover: C.border, text: C.textMd } };
+  const vs = { primary: { bg: C.primary, hover: C.primaryLt, text: C.white }, secondary: { bg: C.border, hover: C.borderLt, text: C.text }, danger: { bg: C.danger + "20", hover: C.danger + "35", text: C.danger }, success: { bg: C.success + "20", hover: C.success + "35", text: C.success }, ghost: { bg: "transparent", hover: C.border, text: C.textMd } };
   const v = vs[variant] || vs.primary;
   const sz = size === "sm" ? "7px 14px" : size === "lg" ? "13px 28px" : "10px 20px";
   const [hov, setHov] = useState(false);
@@ -362,11 +362,11 @@ const Tabs = ({ tabs, active, onChange }) => (
 
 const Spinner = () => <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: 60 }}><span style={{ width: 32, height: 32, border: `3px solid ${C.border}`, borderTopColor: C.primary, borderRadius: "50%", animation: "spin .7s linear infinite", display: "block" }} /></div>;
 
-const fmt  = (n) => "â‚¹" + Number(n || 0).toLocaleString("en-IN");
-const pct  = (a, b) => b > 0 ? Math.round((a / b) * 100) : 0;
+const fmt = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+const pct = (a, b) => b > 0 ? Math.round((a / b) * 100) : 0;
 const fmtN = (n) => Number(n || 0).toLocaleString("en-IN");
-const today= () => new Date().toISOString().split("T")[0];
-const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const today = () => new Date().toISOString().split("T")[0];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 // â”€â”€â”€ MINI CHART â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const SparkBar = ({ data, color = C.primary, height = 60 }) => {
@@ -384,8 +384,8 @@ const SparkBar = ({ data, color = C.primary, height = 60 }) => {
 function LoginPage() {
   const { login } = useAuth();
   const { toast } = useToast();
-  const [form, setForm]   = useState({ email: "", password: "" });
-  const [loading, setLd]  = useState(false);
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [loading, setLd] = useState(false);
   const [errors, setErrs] = useState({});
 
   const handleSubmit = async () => {
@@ -429,17 +429,17 @@ function LoginPage() {
 
 // â”€â”€â”€ SIDEBAR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const NAV_ITEMS = [
-  { id: "dashboard",   icon: "â¬¡",  label: "Dashboard",    roles: ["super_admin","franchise_manager","manager","employee"] },
-  { id: "franchises",  icon: "ðŸª",  label: "Franchises",   roles: ["super_admin","franchise_manager"] },
-  { id: "employees",   icon: "ðŸ‘¥",  label: "Employees",    roles: ["super_admin","franchise_manager","manager"] },
-  { id: "attendance",  icon: "ðŸ“‹",  label: "Attendance",   roles: ["super_admin","franchise_manager","manager","employee"] },
-  { id: "inventory",   icon: "ðŸ“¦",  label: "Inventory",    roles: ["super_admin","franchise_manager","manager"] },
-  { id: "expenses",    icon: "ðŸ’¸",  label: "Expenses",     roles: ["super_admin","franchise_manager","manager"] },
-  { id: "salary",      icon: "ðŸ’¼",  label: "Salary",       roles: ["super_admin","franchise_manager"] },
-  { id: "sales",       icon: "ðŸ“ˆ",  label: "Daily Sales",  roles: ["super_admin","franchise_manager","manager"] },
-  { id: "reports",     icon: "ðŸ“Š",  label: "Reports",      roles: ["super_admin","franchise_manager","manager"] },
-  { id: "permissions", icon: "ðŸ”",  label: "Permissions",  roles: ["super_admin","franchise_manager"] },
-  { id: "users",       icon: "âš™ï¸",  label: "Users",        roles: ["super_admin"] },
+  { id: "dashboard", icon: "⬡", label: "Dashboard", roles: ["super_admin", "franchise_manager", "manager", "employee"] },
+  { id: "franchises", icon: "🏪", label: "Franchises", roles: ["super_admin", "franchise_manager"] },
+  { id: "employees", icon: "👥", label: "Employees", roles: ["super_admin", "franchise_manager", "manager"] },
+  { id: "attendance", icon: "📋", label: "Attendance", roles: ["super_admin", "franchise_manager", "manager", "employee"] },
+  { id: "inventory", icon: "📦", label: "Inventory", roles: ["super_admin", "franchise_manager", "manager"] },
+  { id: "expenses", icon: "💸", label: "Expenses", roles: ["super_admin", "franchise_manager", "manager"] },
+  { id: "salary", icon: "💼", label: "Salary", roles: ["super_admin", "franchise_manager"] },
+  { id: "sales", icon: "📈", label: "Daily Sales", roles: ["super_admin", "franchise_manager", "manager"] },
+  { id: "reports", icon: "📊", label: "Reports", roles: ["super_admin", "franchise_manager", "manager"] },
+  { id: "permissions", icon: "🔐", label: "Permissions", roles: ["super_admin", "franchise_manager"] },
+  { id: "users", icon: "⚙️", label: "Users", roles: ["super_admin"] },
 ];
 
 const ROLE_COLORS = { super_admin: C.primary, franchise_manager: C.accent, manager: C.info, employee: C.success };
@@ -451,52 +451,159 @@ function Sidebar({ page, setPage }) {
   const visible = NAV_ITEMS.filter(n => n.roles.includes(user?.role));
 
   return (
-    <div style={{ width: collapsed ? 68 : 230, minHeight: "100vh", background: C.sidebar, borderRight: `1px solid ${C.border}`, display: "flex", flexDirection: "column", flexShrink: 0, transition: "width .2s", overflow: "hidden" }}>
-      {/* Logo */}
-      <div style={{ padding: collapsed ? "20px 10px" : "20px 18px", borderBottom: `1px solid ${C.border}`, display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ fontSize: 26, flexShrink: 0 }}>ðŸ›</span>
-        {!collapsed && <div>
-          <p style={{ color: C.text, fontWeight: 900, margin: 0, fontSize: 15, fontFamily: FONT_HEAD, letterSpacing: 0.2 }}>Spice Garden</p>
-          <p style={{ color: C.accent, fontSize: 10, margin: 0, fontWeight: 700, fontFamily: FONT_HEAD, letterSpacing: 0.5 }}>CHAIN MGMT</p>
-        </div>}
-        <button onClick={() => setCollapsed(!collapsed)} style={{ marginLeft: "auto", background: "none", border: "none", color: C.textSm, fontSize: 16, cursor: "pointer", flexShrink: 0, padding: 2 }}>{collapsed ? "â†’" : "â†"}</button>
+    <div
+      style={{
+        width: collapsed ? 68 : 230,
+        minHeight: "100vh",
+        background: C.sidebar,
+        borderRight: `1px solid ${C.border}`,
+        display: "flex",
+        flexDirection: "column",
+        flexShrink: 0,
+        transition: "width .2s",
+        overflow: "hidden",
+      }}
+    >
+      <div
+        style={{
+          padding: collapsed ? "20px 10px" : "20px 18px",
+          borderBottom: `1px solid ${C.border}`,
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+        }}
+      >
+        <span style={{ fontSize: 26, flexShrink: 0 }}>🍛</span>
+
+        {!collapsed && (
+          <div>
+            <p style={{ color: C.text, fontWeight: 900, margin: 0, fontSize: 15, fontFamily: FONT_HEAD, letterSpacing: 0.2 }}>
+              Spice Garden
+            </p>
+            <p style={{ color: C.accent, fontSize: 10, margin: 0, fontWeight: 700, fontFamily: FONT_HEAD, letterSpacing: 0.5 }}>
+              CHAIN MGMT
+            </p>
+          </div>
+        )}
+
+        <button
+          onClick={() => setCollapsed(!collapsed)}
+          style={{
+            marginLeft: "auto",
+            background: "none",
+            border: "none",
+            color: C.textSm,
+            fontSize: 16,
+            cursor: "pointer",
+            flexShrink: 0,
+            padding: 2,
+          }}
+        >
+          {collapsed ? "→" : "←"}
+        </button>
       </div>
 
-      {/* Nav */}
       <nav style={{ flex: 1, padding: "12px 8px", overflowY: "auto" }}>
         {visible.map(item => {
           const active = page === item.id;
-          return <button key={item.id} onClick={() => setPage(item.id)} title={collapsed ? item.label : ""} style={{ display: "flex", alignItems: "center", gap: collapsed ? 0 : 10, width: "100%", padding: collapsed ? "10px" : "10px 12px", borderRadius: 9, border: "none", cursor: "pointer", marginBottom: 2, background: active ? C.primary : "transparent", color: active ? C.white : C.textMd, fontWeight: active ? 700 : 500, fontSize: 13, fontFamily: FONT_HEAD, textAlign: "left", transition: "all .15s", justifyContent: collapsed ? "center" : "flex-start" }}>
-            <span style={{ fontSize: 16, flexShrink: 0 }}>{item.icon}</span>
-            {!collapsed && item.label}
-          </button>;
+          return (
+            <button
+              key={item.id}
+              onClick={() => setPage(item.id)}
+              title={collapsed ? item.label : ""}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: collapsed ? 0 : 10,
+                width: "100%",
+                padding: collapsed ? "10px" : "10px 12px",
+                borderRadius: 9,
+                border: "none",
+                cursor: "pointer",
+                marginBottom: 2,
+                background: active ? C.primary : "transparent",
+                color: active ? C.white : C.textMd,
+                fontWeight: active ? 700 : 500,
+                fontSize: 13,
+                fontFamily: FONT_HEAD,
+                textAlign: "left",
+                transition: "all .15s",
+                justifyContent: collapsed ? "center" : "flex-start",
+              }}
+            >
+              <span style={{ fontSize: 16, flexShrink: 0 }}>{item.icon}</span>
+              {!collapsed && item.label}
+            </button>
+          );
         })}
       </nav>
 
-      {/* User block */}
       <div style={{ padding: collapsed ? "12px 8px" : "12px 16px", borderTop: `1px solid ${C.border}` }}>
-        {!collapsed && <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-          <div style={{ width: 36, height: 36, borderRadius: "50%", background: (ROLE_COLORS[user?.role] || C.primary) + "30", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, border: `1px solid ${ROLE_COLORS[user?.role] || C.primary}40`, flexShrink: 0 }}>
-            {user?.name?.[0]?.toUpperCase() || "?"}
+        {!collapsed && (
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+            <div
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: "50%",
+                background: (ROLE_COLORS[user?.role] || C.primary) + "30",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 15,
+                border: `1px solid ${ROLE_COLORS[user?.role] || C.primary}40`,
+                flexShrink: 0,
+              }}
+            >
+              {user?.name?.[0]?.toUpperCase() || "?"}
+            </div>
+
+            <div style={{ minWidth: 0 }}>
+              <p
+                style={{
+                  color: C.text,
+                  fontSize: 13,
+                  fontWeight: 700,
+                  margin: 0,
+                  fontFamily: FONT_HEAD,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {user?.name}
+              </p>
+
+              <Badge
+                color={
+                  user?.role === "super_admin"
+                    ? "red"
+                    : user?.role === "franchise_manager"
+                      ? "gold"
+                      : user?.role === "manager"
+                        ? "blue"
+                        : "green"
+                }
+                small
+              >
+                {ROLE_LABELS[user?.role]}
+              </Badge>
+            </div>
           </div>
-          <div style={{ minWidth: 0 }}>
-            <p style={{ color: C.text, fontSize: 13, fontWeight: 700, margin: 0, fontFamily: FONT_HEAD, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{user?.name}</p>
-            <Badge color={user?.role === "super_admin" ? "red" : user?.role === "franchise_manager" ? "gold" : user?.role === "manager" ? "blue" : "green"} small>{ROLE_LABELS[user?.role]}</Badge>
-          </div>
-        </div>}
+        )}
+
         <Btn variant="ghost" size="sm" onClick={logout} full style={{ justifyContent: collapsed ? "center" : "flex-start" }}>
-          {collapsed ? "â†’" : "Sign Out"}
+          {collapsed ? "↩" : "Sign Out"}
         </Btn>
       </div>
     </div>
   );
 }
-
 // â”€â”€â”€ DASHBOARD PAGE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function DashboardPage() {
   const { user } = useAuth();
   const { data: stats, loading } = useApi(() => API.franchise.stats());
-  const { data: franchises }     = useApi(() => API.franchise.list());
+  const { data: franchises } = useApi(() => API.franchise.list());
 
   if (loading) return <Spinner />;
   const s = stats || {};
@@ -504,41 +611,59 @@ function DashboardPage() {
 
   return (
     <div>
-      <PageHeader title={`Welcome back, ${user?.name?.split(" ")[0]} ðŸ‘‹`} subtitle={`${ROLE_LABELS[user?.role]} Â· ${new Date().toLocaleDateString("en-IN", { dateStyle: "long" })}`} />
+      <PageHeader
+        title={`Welcome back, ${user?.name?.split(" ")[0]} 👋`}
+        subtitle={`${ROLE_LABELS[user?.role]} · ${new Date().toLocaleDateString("en-IN", { dateStyle: "long" })}`}
+      />
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16, marginBottom: 24 }}>
-        <StatCard label="Monthly Revenue" value={fmt(s.total_revenue)} icon="ðŸ’¹" color={C.success} sub={`${s.franchise_count || 1} active franchise(s)`} />
-        <StatCard label="Monthly Expenses" value={fmt(s.total_expenses)} icon="ðŸ’¸" color={C.danger} sub="Approved expenses only" />
-        <StatCard label="Net Profit" value={fmt(s.net_profit)} icon="ðŸ†" color={C.primary} sub={`${s.profit_margin || 0}% margin`} />
-        <StatCard label="Low Stock Alerts" value={fmtN(s.low_stock_count)} icon="âš ï¸" color={C.warning} sub={`${s.pending_expenses || 0} pending approvals`} />
+        <StatCard label="Monthly Revenue" value={fmt(s.total_revenue)} icon="💹" color={C.success} sub={`${s.franchise_count || 1} active franchise(s)`} />
+        <StatCard label="Monthly Expenses" value={fmt(s.total_expenses)} icon="💸" color={C.danger} sub="Approved expenses only" />
+        <StatCard label="Net Profit" value={fmt(s.net_profit)} icon="🏆" color={C.primary} sub={`${s.profit_margin || 0}% margin`} />
+        <StatCard label="Low Stock Alerts" value={fmtN(s.low_stock_count)} icon="⚠️" color={C.warning} sub={`${s.pending_expenses || 0} pending approvals`} />
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 16, marginBottom: 24 }}>
         <Card>
-          <p style={{ fontFamily: FONT_HEAD, fontWeight: 800, fontSize: 16, color: C.text, margin: "0 0 20px" }}>Revenue vs Expenses â€” 6 Months</p>
+          <p style={{ fontFamily: FONT_HEAD, fontWeight: 800, fontSize: 16, color: C.text, margin: "0 0 20px" }}>
+            Revenue vs Expenses — 6 Months
+          </p>
+
           <div style={{ display: "flex", gap: 3, alignItems: "flex-end", height: 120 }}>
             {trend.map((t, i) => {
               const max = Math.max(...trend.map(x => x.revenue), 1);
-              return <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
-                <div style={{ width: "100%", display: "flex", gap: 2, alignItems: "flex-end", height: 100 }}>
-                  <div style={{ flex: 1, height: Math.max(4, (t.revenue / max) * 100), background: C.primary, borderRadius: "3px 3px 0 0" }} />
-                  <div style={{ flex: 1, height: Math.max(4, (t.expenses / max) * 100), background: C.danger + "60", borderRadius: "3px 3px 0 0" }} />
+              return (
+                <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+                  <div style={{ width: "100%", display: "flex", gap: 2, alignItems: "flex-end", height: 100 }}>
+                    <div style={{ flex: 1, height: Math.max(4, (t.revenue / max) * 100), background: C.primary, borderRadius: "3px 3px 0 0" }} />
+                    <div style={{ flex: 1, height: Math.max(4, (t.expenses / max) * 100), background: C.danger + "60", borderRadius: "3px 3px 0 0" }} />
+                  </div>
+                  <span style={{ fontSize: 10, color: C.textSm, fontFamily: FONT_HEAD }}>{t.month}</span>
                 </div>
-                <span style={{ fontSize: 10, color: C.textSm, fontFamily: FONT_HEAD }}>{t.month}</span>
-              </div>;
+              );
             })}
           </div>
+
           <div style={{ display: "flex", gap: 16, marginTop: 12 }}>
-            {[["Revenue", C.primary], ["Expenses", C.danger + "90"]].map(([l, c]) => <span key={l} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.textMd, fontFamily: FONT_BODY }}><span style={{ width: 10, height: 10, borderRadius: 2, background: c, display: "inline-block" }} />{l}</span>)}
+            {[["Revenue", C.primary], ["Expenses", C.danger + "90"]].map(([l, c]) => (
+              <span key={l} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.textMd, fontFamily: FONT_BODY }}>
+                <span style={{ width: 10, height: 10, borderRadius: 2, background: c, display: "inline-block" }} />
+                {l}
+              </span>
+            ))}
           </div>
         </Card>
 
         <Card>
-          <p style={{ fontFamily: FONT_HEAD, fontWeight: 800, fontSize: 16, color: C.text, margin: "0 0 16px" }}>Expense Breakdown</p>
+          <p style={{ fontFamily: FONT_HEAD, fontWeight: 800, fontSize: 16, color: C.text, margin: "0 0 16px" }}>
+            Expense Breakdown
+          </p>
+
           {[["Ingredients", 42, C.primary], ["Salary", 31, C.accent], ["Utilities", 14, C.info], ["Other", 13, C.textMd]].map(([l, p, col]) => (
             <div key={l} style={{ marginBottom: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: C.textMd, fontFamily: FONT_BODY, marginBottom: 4 }}>
-                <span>{l}</span><span style={{ fontWeight: 700, color: C.text }}>{p}%</span>
+                <span>{l}</span>
+                <span style={{ fontWeight: 700, color: C.text }}>{p}%</span>
               </div>
               <div style={{ height: 5, background: C.border, borderRadius: 3 }}>
                 <div style={{ width: `${p}%`, height: "100%", background: col, borderRadius: 3 }} />
@@ -550,14 +675,17 @@ function DashboardPage() {
 
       {franchises?.data?.length > 0 && (
         <Card>
-          <p style={{ fontFamily: FONT_HEAD, fontWeight: 800, fontSize: 16, color: C.text, margin: "0 0 16px" }}>Franchise Overview</p>
+          <p style={{ fontFamily: FONT_HEAD, fontWeight: 800, fontSize: 16, color: C.text, margin: "0 0 16px" }}>
+            Franchise Overview
+          </p>
+
           <Table
             cols={[
               { key: "name", label: "Franchise" },
               { key: "city", label: "City" },
-              { key: "monthly_revenue",  label: "Revenue",  render: r => <span style={{ color: C.success, fontWeight: 700 }}>{fmt(r.monthly_revenue)}</span> },
+              { key: "monthly_revenue", label: "Revenue", render: r => <span style={{ color: C.success, fontWeight: 700 }}>{fmt(r.monthly_revenue)}</span> },
               { key: "monthly_expenses", label: "Expenses", render: r => <span style={{ color: C.danger }}>{fmt(r.monthly_expenses)}</span> },
-              { key: "net_profit",       label: "Profit",   render: r => <span style={{ color: r.net_profit >= 0 ? C.success : C.danger, fontWeight: 700 }}>{fmt(r.net_profit)}</span> },
+              { key: "net_profit", label: "Profit", render: r => <span style={{ color: r.net_profit >= 0 ? C.success : C.danger, fontWeight: 700 }}>{fmt(r.net_profit)}</span> },
               { key: "status", label: "Status", render: r => <Badge color={r.status === "active" ? "green" : r.status === "warning" ? "yellow" : "gray"}>{r.status}</Badge> },
             ]}
             rows={franchises.data || []}
@@ -568,20 +696,19 @@ function DashboardPage() {
     </div>
   );
 }
-
 // â”€â”€â”€ FRANCHISES PAGE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function FranchisesPage() {
   const { hasPerm } = useAuth();
-  const { toast }   = useToast();
+  const { toast } = useToast();
   const [modal, setModal] = useState(null);
-  const [form, setForm]   = useState({});
+  const [form, setForm] = useState({});
   const [saving, setSaving] = useState(false);
 
   const { data, loading, refetch } = useApi(() => API.franchise.list());
   const rows = data?.data || [];
 
   const openCreate = () => { setForm({ name: "", city: "", address: "", phone: "", opening_date: today() }); setModal("create"); };
-  const openEdit   = (r)  => { setForm({ ...r }); setModal("edit"); };
+  const openEdit = (r) => { setForm({ ...r }); setModal("edit"); };
 
   const save = async () => {
     setSaving(true);
@@ -593,7 +720,7 @@ function FranchisesPage() {
   };
 
   const remove = async (id) => {
-    if (!confirm("Delete this franchise?")) return;
+    if (!window.confirm("Delete this franchise?")) return;
     try { await API.franchise.delete(id); toast("Deleted"); refetch(); }
     catch (e) { toast(e.message, "error"); }
   };
@@ -621,7 +748,7 @@ function FranchisesPage() {
     <div>
       <PageHeader title="Franchises" subtitle="Manage all restaurant locations" action={hasPerm("canManageFranchises") && <Btn onClick={openCreate}>+ New Franchise</Btn>} />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 16, marginBottom: 24 }}>
-        {loading ? [1,2,3].map(i => <Card key={i}><div style={{ height: 120, background: C.border, borderRadius: 8, animation: "pulse 1.5s ease-in-out infinite" }} /></Card>) :
+        {loading ? [1, 2, 3].map(i => <Card key={i}><div style={{ height: 120, background: C.border, borderRadius: 8, animation: "pulse 1.5s ease-in-out infinite" }} /></Card>) :
           rows.map(f => <Card key={f.id}>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
               <div>
@@ -655,12 +782,12 @@ function FranchisesPage() {
 function EmployeesPage() {
   const { user, hasPerm } = useAuth();
   const { toast } = useToast();
-  const [modal, setModal]   = useState(null);
-  const [form, setForm]     = useState({});
+  const [modal, setModal] = useState(null);
+  const [form, setForm] = useState({});
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
 
-  const { data: frData }      = useApi(() => API.franchise.list());
+  const { data: frData } = useApi(() => API.franchise.list());
   const { data, loading, refetch } = useApi(() => API.employee.list({ per_page: 50 }));
   const rows = (data?.data || []).filter(e => !search || e.name?.toLowerCase().includes(search.toLowerCase()) || e.email?.toLowerCase().includes(search.toLowerCase()) || e.designation?.toLowerCase().includes(search.toLowerCase()));
 
@@ -682,7 +809,7 @@ function EmployeesPage() {
   };
 
   const remove = async (id) => {
-    if (!confirm("Terminate this employee?")) return;
+    if (!window.confirm("Terminate this employee?")) return;
     try { await API.employee.delete(id); toast("Employee terminated"); refetch(); }
     catch (e) { toast(e.message, "error"); }
   };
@@ -706,7 +833,7 @@ function EmployeesPage() {
           {franchises.map(fr => <option key={fr.id} value={fr.id}>{fr.name}</option>)}
         </Select>
         <Select label="Designation" value={form.designation || ""} onChange={e => setForm(f => ({ ...f, designation: e.target.value }))}>
-          {["Chef","Junior Chef","Waiter","Cashier","Kitchen Helper","Cleaner","Delivery Staff","Security"].map(d => <option key={d}>{d}</option>)}
+          {["Chef", "Junior Chef", "Waiter", "Cashier", "Kitchen Helper", "Cleaner", "Delivery Staff", "Security"].map(d => <option key={d}>{d}</option>)}
         </Select>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
@@ -733,19 +860,23 @@ function EmployeesPage() {
       </Card>
       <Card>
         <Table loading={loading} rows={rows} cols={[
-          { key: "name",         label: "Employee",     render: r => <div><p style={{ fontWeight: 700, color: C.text, margin: "0 0 2px", fontFamily: FONT_HEAD }}>{r.name}</p><p style={{ fontSize: 12, color: C.textMd, margin: 0, fontFamily: FONT_BODY }}>{r.email}</p></div> },
-          { key: "designation",  label: "Role",         render: r => <Badge color="blue">{r.designation}</Badge> },
-          { key: "franchise_name",label: "Franchise",   render: r => <span style={{ color: C.textMd, fontSize: 13 }}>{r.franchise_name}</span> },
-          { key: "salary",       label: "Salary",       render: r => <span style={{ fontWeight: 700, color: C.text }}>{fmt(r.salary)}</span> },
-          { key: "attendance_pct",label: "Attendance",  render: r => <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <div style={{ width: 60, height: 5, background: C.border, borderRadius: 3 }}><div style={{ width: `${r.attendance_pct || 0}%`, height: "100%", background: (r.attendance_pct || 0) >= 85 ? C.success : C.warning, borderRadius: 3 }} /></div>
-            <span style={{ fontSize: 12, color: C.textMd }}>{r.attendance_pct || 0}%</span>
-          </div> },
-          { key: "status",       label: "Status",       render: r => <Badge color={r.status === "active" ? "green" : r.status === "on_leave" ? "yellow" : "gray"}>{r.status}</Badge> },
-          { key: "actions",      label: "",             render: r => <div style={{ display: "flex", gap: 6 }}>
-            <Btn variant="secondary" size="sm" onClick={() => openEdit(r)}>Edit</Btn>
-            {hasPerm("canManageEmployees") && <Btn variant="danger" size="sm" onClick={() => remove(r.id)}>âœ•</Btn>}
-          </div> },
+          { key: "name", label: "Employee", render: r => <div><p style={{ fontWeight: 700, color: C.text, margin: "0 0 2px", fontFamily: FONT_HEAD }}>{r.name}</p><p style={{ fontSize: 12, color: C.textMd, margin: 0, fontFamily: FONT_BODY }}>{r.email}</p></div> },
+          { key: "designation", label: "Role", render: r => <Badge color="blue">{r.designation}</Badge> },
+          { key: "franchise_name", label: "Franchise", render: r => <span style={{ color: C.textMd, fontSize: 13 }}>{r.franchise_name}</span> },
+          { key: "salary", label: "Salary", render: r => <span style={{ fontWeight: 700, color: C.text }}>{fmt(r.salary)}</span> },
+          {
+            key: "attendance_pct", label: "Attendance", render: r => <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div style={{ width: 60, height: 5, background: C.border, borderRadius: 3 }}><div style={{ width: `${r.attendance_pct || 0}%`, height: "100%", background: (r.attendance_pct || 0) >= 85 ? C.success : C.warning, borderRadius: 3 }} /></div>
+              <span style={{ fontSize: 12, color: C.textMd }}>{r.attendance_pct || 0}%</span>
+            </div>
+          },
+          { key: "status", label: "Status", render: r => <Badge color={r.status === "active" ? "green" : r.status === "on_leave" ? "yellow" : "gray"}>{r.status}</Badge> },
+          {
+            key: "actions", label: "", render: r => <div style={{ display: "flex", gap: 6 }}>
+              <Btn variant="secondary" size="sm" onClick={() => openEdit(r)}>Edit</Btn>
+              {hasPerm("canManageEmployees") && <Btn variant="danger" size="sm" onClick={() => remove(r.id)}>âœ•</Btn>}
+            </div>
+          },
         ]} />
       </Card>
       <Modal open={!!modal} onClose={() => setModal(null)} title={modal === "create" ? "Add Employee" : "Edit Employee"} width={640}><EForm /></Modal>
@@ -757,13 +888,13 @@ function EmployeesPage() {
 function AttendancePage() {
   const { user, hasPerm } = useAuth();
   const { toast } = useToast();
-  const [tab, setTab]     = useState("today");
+  const [tab, setTab] = useState("today");
   const [modal, setModal] = useState(false);
-  const [form, setForm]   = useState({ employee_id: "", date: today(), status: "present", check_in: "09:00", check_out: "18:00", notes: "" });
+  const [form, setForm] = useState({ employee_id: "", date: today(), status: "present", check_in: "09:00", check_out: "18:00", notes: "" });
   const [saving, setSaving] = useState(false);
   const [editId, setEditId] = useState(null);
-  const [month, setMonth]   = useState(new Date().getMonth() + 1);
-  const [year, setYear]     = useState(new Date().getFullYear());
+  const [month, setMonth] = useState(new Date().getMonth() + 1);
+  const [year, setYear] = useState(new Date().getFullYear());
 
   const { data: empData } = useApi(() => API.employee.list({ per_page: 100 }));
   const employees = empData?.data || [];
@@ -786,7 +917,7 @@ function AttendancePage() {
     setSaving(true);
     try {
       if (editId) { await API.attendance.update(editId, form); toast("Attendance updated"); }
-      else        { await API.attendance.create(form);         toast("Attendance marked"); }
+      else { await API.attendance.create(form); toast("Attendance marked"); }
       setModal(false); rToday(); rSummary();
     } catch (e) { toast(e.message, "error"); } finally { setSaving(false); }
   };
@@ -797,7 +928,7 @@ function AttendancePage() {
   };
 
   const todayRows = todayData?.data || [];
-  const summary   = summaryData?.data || [];
+  const summary = summaryData?.data || [];
 
   const STATUS_COLOR = { present: "green", absent: "red", half_day: "yellow", on_leave: "blue" };
 
@@ -819,14 +950,16 @@ function AttendancePage() {
             </div>
             <Table rows={todayRows} loading={false} cols={[
               { key: "employee", label: "Employee", render: r => <span style={{ fontWeight: 600, color: C.text }}>{r.employee?.user?.name || "â€”"}</span> },
-              { key: "status",   label: "Status",   render: r => <Badge color={STATUS_COLOR[r.status] || "gray"}>{r.status?.replace("_", " ")}</Badge> },
+              { key: "status", label: "Status", render: r => <Badge color={STATUS_COLOR[r.status] || "gray"}>{r.status?.replace("_", " ")}</Badge> },
               { key: "check_in", label: "Check In", render: r => <span style={{ color: C.textMd }}>{r.check_in || "â€”"}</span> },
-              { key: "check_out",label: "Check Out",render: r => <span style={{ color: C.textMd }}>{r.check_out || "â€”"}</span> },
-              { key: "notes",    label: "Notes",    render: r => <span style={{ color: C.textSm, fontSize: 12 }}>{r.notes || "â€”"}</span> },
-              { key: "actions",  label: "",         render: r => hasPerm("canMarkAttendance") && <div style={{ display: "flex", gap: 6 }}>
-                <Btn variant="secondary" size="sm" onClick={() => openEdit(r)}>Edit</Btn>
-                <Btn variant="danger" size="sm" onClick={() => remove(r.id)}>âœ•</Btn>
-              </div> },
+              { key: "check_out", label: "Check Out", render: r => <span style={{ color: C.textMd }}>{r.check_out || "â€”"}</span> },
+              { key: "notes", label: "Notes", render: r => <span style={{ color: C.textSm, fontSize: 12 }}>{r.notes || "â€”"}</span> },
+              {
+                key: "actions", label: "", render: r => hasPerm("canMarkAttendance") && <div style={{ display: "flex", gap: 6 }}>
+                  <Btn variant="secondary" size="sm" onClick={() => openEdit(r)}>Edit</Btn>
+                  <Btn variant="danger" size="sm" onClick={() => remove(r.id)}>âœ•</Btn>
+                </div>
+              },
             ]} />
           </>}
         </Card>
@@ -844,16 +977,18 @@ function AttendancePage() {
           </div>
           <Card>
             {sLoading ? <Spinner /> : <Table rows={summary} loading={false} cols={[
-              { key: "name",           label: "Employee",    render: r => <div><p style={{ fontWeight: 700, color: C.text, margin: "0 0 2px", fontFamily: FONT_HEAD }}>{r.name}</p><p style={{ fontSize: 12, color: C.textMd, margin: 0 }}>{r.franchise}</p></div> },
-              { key: "present_days",   label: "Present",     render: r => <span style={{ color: C.success, fontWeight: 700 }}>{r.present_days}</span> },
-              { key: "absent_days",    label: "Absent",      render: r => <span style={{ color: C.danger }}>{r.absent_days}</span> },
-              { key: "half_days",      label: "Half Day",    render: r => <span style={{ color: C.warning }}>{r.half_days}</span> },
-              { key: "leave_days",     label: "Leave",       render: r => <span style={{ color: C.info }}>{r.leave_days}</span> },
-              { key: "total_days",     label: "Total Days",  render: r => <span style={{ color: C.textMd }}>{r.total_days}</span> },
-              { key: "attendance_pct", label: "Attendance %",render: r => <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <div style={{ width: 70, height: 5, background: C.border, borderRadius: 3 }}><div style={{ width: `${r.pct || 0}%`, height: "100%", background: r.pct >= 80 ? C.success : C.warning, borderRadius: 3 }} /></div>
-                <span style={{ fontSize: 12, fontWeight: 700, color: r.pct >= 80 ? C.success : C.warning }}>{r.pct}%</span>
-              </div> },
+              { key: "name", label: "Employee", render: r => <div><p style={{ fontWeight: 700, color: C.text, margin: "0 0 2px", fontFamily: FONT_HEAD }}>{r.name}</p><p style={{ fontSize: 12, color: C.textMd, margin: 0 }}>{r.franchise}</p></div> },
+              { key: "present_days", label: "Present", render: r => <span style={{ color: C.success, fontWeight: 700 }}>{r.present_days}</span> },
+              { key: "absent_days", label: "Absent", render: r => <span style={{ color: C.danger }}>{r.absent_days}</span> },
+              { key: "half_days", label: "Half Day", render: r => <span style={{ color: C.warning }}>{r.half_days}</span> },
+              { key: "leave_days", label: "Leave", render: r => <span style={{ color: C.info }}>{r.leave_days}</span> },
+              { key: "total_days", label: "Total Days", render: r => <span style={{ color: C.textMd }}>{r.total_days}</span> },
+              {
+                key: "attendance_pct", label: "Attendance %", render: r => <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <div style={{ width: 70, height: 5, background: C.border, borderRadius: 3 }}><div style={{ width: `${r.pct || 0}%`, height: "100%", background: r.pct >= 80 ? C.success : C.warning, borderRadius: 3 }} /></div>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: r.pct >= 80 ? C.success : C.warning }}>{r.pct}%</span>
+                </div>
+              },
             ]} />}
           </Card>
         </>
@@ -889,30 +1024,59 @@ function AttendancePage() {
 function InventoryPage() {
   const { user, hasPerm } = useAuth();
   const { toast } = useToast();
-  const [modal, setModal]     = useState(null);
+  const [modal, setModal] = useState(null);
   const [stockModal, setStockModal] = useState(null);
-  const [form, setForm]       = useState({});
+  const [form, setForm] = useState({});
   const [stockForm, setStockForm] = useState({ type: "purchase", quantity: "", unit_cost: "", notes: "" });
-  const [saving, setSaving]   = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const { data: frData } = useApi(() => API.franchise.list());
   const { data, loading, refetch } = useApi(() => API.inventory.list({ per_page: 100 }));
-  const items  = data?.data || [];
+  const items = data?.data || [];
   const lowStockCount = items.filter(i => i.is_low_stock).length;
-  const totalValue    = items.reduce((s, i) => s + (i.total_value || 0), 0);
-  const franchises    = frData?.data || [];
+  const totalValue = items.reduce((s, i) => s + (i.total_value || 0), 0);
+  const franchises = frData?.data || [];
 
-  const openCreate = () => { setForm({ name: "", category: "Protein", unit: "kg", current_stock: "", min_stock_level: "", unit_cost: "", franchise_id: user.franchise_id || "" }); setModal("create"); };
-  const openEdit   = (r) => { setForm({ ...r }); setModal("edit"); };
-  const openStock  = (r) => { setStockModal(r); setStockForm({ type: "purchase", quantity: "", unit_cost: r.unit_cost, notes: "" }); };
+  const openCreate = () => {
+    setForm({
+      name: "",
+      category: "Protein",
+      unit: "kg",
+      current_stock: "",
+      min_stock_level: "",
+      unit_cost: "",
+      franchise_id: user.franchise_id || "",
+    });
+    setModal("create");
+  };
+
+  const openEdit = (r) => {
+    setForm({ ...r });
+    setModal("edit");
+  };
+
+  const openStock = (r) => {
+    setStockModal(r);
+    setStockForm({ type: "purchase", quantity: "", unit_cost: r.unit_cost, notes: "" });
+  };
 
   const save = async () => {
     setSaving(true);
     try {
-      if (modal === "create") { await API.inventory.create(form); toast("Item added!"); }
-      else { await API.inventory.update(form.id, form); toast("Item updated!"); }
-      setModal(null); refetch();
-    } catch (e) { toast(e.message, "error"); } finally { setSaving(false); }
+      if (modal === "create") {
+        await API.inventory.create(form);
+        toast("Item added!");
+      } else {
+        await API.inventory.update(form.id, form);
+        toast("Item updated!");
+      }
+      setModal(null);
+      refetch();
+    } catch (e) {
+      toast(e.message, "error");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const saveStock = async () => {
@@ -920,32 +1084,68 @@ function InventoryPage() {
     try {
       await API.inventory.stock(stockModal.id, stockForm);
       toast(`Stock ${stockForm.type === "purchase" ? "added" : "updated"}!`);
-      setStockModal(null); refetch();
-    } catch (e) { toast(e.message, "error"); } finally { setSaving(false); }
+      setStockModal(null);
+      refetch();
+    } catch (e) {
+      toast(e.message, "error");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const remove = async (id) => {
-    if (!confirm("Remove item?")) return;
-    try { await API.inventory.delete(id); toast("Item removed"); refetch(); }
-    catch (e) { toast(e.message, "error"); }
+    if (!window.confirm("Remove item?")) return;
+    try {
+      await API.inventory.delete(id);
+      toast("Item removed");
+      refetch();
+    } catch (e) {
+      toast(e.message, "error");
+    }
   };
 
-  const CAT_COLORS = { Protein: C.danger, Vegetable: C.success, Grain: C.accent, Spice: C.warning, Dairy: C.info, Oil: C.gold, Beverage: C.purple, Other: C.textMd };
+  const CAT_COLORS = {
+    Protein: C.danger,
+    Vegetable: C.success,
+    Grain: C.accent,
+    Spice: C.warning,
+    Dairy: C.info,
+    Oil: C.gold,
+    Beverage: C.purple,
+    Other: C.textMd,
+  };
 
   return (
     <div>
-      <PageHeader title="Inventory" subtitle="Stock management across all franchises"
-        action={hasPerm("canManageInventory") && <Btn onClick={openCreate}>+ Add Item</Btn>} />
+      <PageHeader
+        title="Inventory"
+        subtitle="Stock management across all franchises"
+        action={hasPerm("canManageInventory") && <Btn onClick={openCreate}>+ Add Item</Btn>}
+      />
 
-      {lowStockCount > 0 && <div style={{ background: C.warning + "15", border: `1px solid ${C.warning}40`, borderRadius: 10, padding: "12px 18px", marginBottom: 20, color: C.warning, fontSize: 14, fontFamily: FONT_BODY, fontWeight: 600 }}>
-        âš ï¸ {lowStockCount} item(s) below minimum stock level â€” reorder required!
-      </div>}
+      {lowStockCount > 0 && (
+        <div
+          style={{
+            background: C.warning + "15",
+            border: `1px solid ${C.warning}40`,
+            borderRadius: 10,
+            padding: "12px 18px",
+            marginBottom: 20,
+            color: C.warning,
+            fontSize: 14,
+            fontFamily: FONT_BODY,
+            fontWeight: 600,
+          }}
+        >
+          ⚠️ {lowStockCount} item(s) below minimum stock level — reorder required!
+        </div>
+      )}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16, marginBottom: 20 }}>
-        <StatCard label="Total Items"    value={items.length}        icon="ðŸ“¦" color={C.info} />
-        <StatCard label="Low Stock"      value={lowStockCount}        icon="âš ï¸" color={C.warning} />
-        <StatCard label="Total Value"    value={fmt(totalValue)}      icon="ðŸ’°" color={C.primary} />
-        <StatCard label="Categories"     value={new Set(items.map(i => i.category)).size} icon="ðŸ“" color={C.purple} />
+        <StatCard label="Total Items" value={items.length} icon="📦" color={C.info} />
+        <StatCard label="Low Stock" value={lowStockCount} icon="⚠️" color={C.warning} />
+        <StatCard label="Total Value" value={fmt(totalValue)} icon="💰" color={C.primary} />
+        <StatCard label="Categories" value={new Set(items.map(i => i.category)).size} icon="📁" color={C.purple} />
       </div>
 
       <Card>
@@ -983,9 +1183,7 @@ function InventoryPage() {
               {
                 key: "franchise_name",
                 label: "Franchise",
-                render: (r) => (
-                  <span style={{ fontSize: 13, color: C.textMd }}>{r.franchise_name}</span>
-                ),
+                render: (r) => <span style={{ fontSize: 13, color: C.textMd }}>{r.franchise_name}</span>,
               },
               {
                 key: "current_stock",
@@ -1020,16 +1218,12 @@ function InventoryPage() {
               {
                 key: "unit_cost",
                 label: "Unit Cost",
-                render: (r) => (
-                  <span style={{ color: C.text }}>₹{r.unit_cost}/{r.unit}</span>
-                ),
+                render: (r) => <span style={{ color: C.text }}>₹{r.unit_cost}/{r.unit}</span>,
               },
               {
                 key: "total_value",
                 label: "Total Value",
-                render: (r) => (
-                  <span style={{ fontWeight: 700, color: C.text }}>{fmt(r.total_value)}</span>
-                ),
+                render: (r) => <span style={{ fontWeight: 700, color: C.text }}>{fmt(r.total_value)}</span>,
               },
               {
                 key: "status",
@@ -1045,11 +1239,7 @@ function InventoryPage() {
                 label: "",
                 render: (r) => (
                   <div style={{ display: "flex", gap: 6 }}>
-                    <Btn
-                      variant={r.is_low_stock ? "primary" : "secondary"}
-                      size="sm"
-                      onClick={() => openStock(r)}
-                    >
+                    <Btn variant={r.is_low_stock ? "primary" : "secondary"} size="sm" onClick={() => openStock(r)}>
                       Stock
                     </Btn>
                     <Btn variant="secondary" size="sm" onClick={() => openEdit(r)}>
@@ -1068,48 +1258,64 @@ function InventoryPage() {
         )}
       </Card>
 
-      {/* Add/Edit Modal */}
       <Modal open={!!modal} onClose={() => setModal(null)} title={modal === "create" ? "Add Inventory Item" : "Edit Item"}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           <Input label="Item Name" value={form.name || ""} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Chicken" />
           <Select label="Category" value={form.category || "Protein"} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>
-            {["Protein","Vegetable","Grain","Spice","Dairy","Oil","Beverage","Packaging","Other"].map(c => <option key={c}>{c}</option>)}
+            {["Protein", "Vegetable", "Grain", "Spice", "Dairy", "Oil", "Beverage", "Packaging", "Other"].map(c => (
+              <option key={c}>{c}</option>
+            ))}
           </Select>
         </div>
+
         <Select label="Franchise" value={form.franchise_id || ""} onChange={e => setForm(f => ({ ...f, franchise_id: e.target.value }))}>
           <option value="">Select Franchise</option>
-          {franchises.map(fr => <option key={fr.id} value={fr.id}>{fr.name}</option>)}
+          {franchises.map(fr => (
+            <option key={fr.id} value={fr.id}>
+              {fr.name}
+            </option>
+          ))}
         </Select>
+
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
           <Input label="Current Stock" type="number" value={form.current_stock || ""} onChange={e => setForm(f => ({ ...f, current_stock: e.target.value }))} />
           <Input label="Min Stock Level" type="number" value={form.min_stock_level || ""} onChange={e => setForm(f => ({ ...f, min_stock_level: e.target.value }))} />
           <Select label="Unit" value={form.unit || "kg"} onChange={e => setForm(f => ({ ...f, unit: e.target.value }))}>
-            {["kg","g","L","ml","pcs","box","bag"].map(u => <option key={u}>{u}</option>)}
+            {["kg", "g", "L", "ml", "pcs", "box", "bag"].map(u => (
+              <option key={u}>{u}</option>
+            ))}
           </Select>
         </div>
-        <Input label="Unit Cost (â‚¹)" type="number" value={form.unit_cost || ""} onChange={e => setForm(f => ({ ...f, unit_cost: e.target.value }))} placeholder="Cost per unit" />
+
+        <Input label="Unit Cost (₹)" type="number" value={form.unit_cost || ""} onChange={e => setForm(f => ({ ...f, unit_cost: e.target.value }))} placeholder="Cost per unit" />
+
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
           <Btn variant="secondary" onClick={() => setModal(null)}>Cancel</Btn>
           <Btn loading={saving} onClick={save}>Save Item</Btn>
         </div>
       </Modal>
 
-      {/* Stock Update Modal */}
-      <Modal open={!!stockModal} onClose={() => setStockModal(null)} title={`Update Stock â€” ${stockModal?.name}`}>
+      <Modal open={!!stockModal} onClose={() => setStockModal(null)} title={`Update Stock — ${stockModal?.name}`}>
         <div style={{ padding: "12px 16px", background: C.bg, borderRadius: 8, border: `1px solid ${C.border}`, marginBottom: 16 }}>
-          <p style={{ margin: 0, fontSize: 13, color: C.textMd, fontFamily: FONT_BODY }}>Current stock: <strong style={{ color: stockModal?.is_low_stock ? C.danger : C.success }}>{stockModal?.current_stock} {stockModal?.unit}</strong> Â· Min level: {stockModal?.min_stock_level} {stockModal?.unit}</p>
+          <p style={{ margin: 0, fontSize: 13, color: C.textMd, fontFamily: FONT_BODY }}>
+            Current stock: <strong style={{ color: stockModal?.is_low_stock ? C.danger : C.success }}>{stockModal?.current_stock} {stockModal?.unit}</strong> · Min level: {stockModal?.min_stock_level} {stockModal?.unit}
+          </p>
         </div>
+
         <Select label="Movement Type" value={stockForm.type} onChange={e => setStockForm(f => ({ ...f, type: e.target.value }))}>
           <option value="purchase">Purchase (Add Stock)</option>
           <option value="usage">Usage (Deduct)</option>
           <option value="waste">Waste (Deduct)</option>
           <option value="adjustment">Adjustment (Add)</option>
         </Select>
+
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           <Input label={`Quantity (${stockModal?.unit})`} type="number" value={stockForm.quantity} onChange={e => setStockForm(f => ({ ...f, quantity: e.target.value }))} placeholder="0" />
-          <Input label="Unit Cost (â‚¹)" type="number" value={stockForm.unit_cost} onChange={e => setStockForm(f => ({ ...f, unit_cost: e.target.value }))} />
+          <Input label="Unit Cost (₹)" type="number" value={stockForm.unit_cost} onChange={e => setStockForm(f => ({ ...f, unit_cost: e.target.value }))} />
         </div>
+
         <Textarea label="Notes" value={stockForm.notes} onChange={e => setStockForm(f => ({ ...f, notes: e.target.value }))} placeholder="Reason for stock update..." />
+
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
           <Btn variant="secondary" onClick={() => setStockModal(null)}>Cancel</Btn>
           <Btn loading={saving} onClick={saveStock}>Update Stock</Btn>
@@ -1119,151 +1325,457 @@ function InventoryPage() {
   );
 }
 
-// â”€â”€â”€ EXPENSES PAGE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function ExpensesPage() {
   const { user, hasPerm } = useAuth();
   const { toast } = useToast();
-  const [modal, setModal]      = useState(null);
-  const [rejectModal, setRM]   = useState(null);
-  const [form, setForm]        = useState({});
-  const [saving, setSaving]    = useState(false);
-  const [rejReason, setRejR]   = useState("");
-  const [filter, setFilter]    = useState({ status: "", category: "", month: new Date().getMonth() + 1, year: new Date().getFullYear() });
+  const [modal, setModal] = useState(null);
+  const [rejectModal, setRM] = useState(null);
+  const [form, setForm] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [rejReason, setRejR] = useState("");
+  const [filter, setFilter] = useState({
+    status: "",
+    category: "",
+    month: new Date().getMonth() + 1,
+    year: new Date().getFullYear(),
+  });
 
   const { data: frData } = useApi(() => API.franchise.list());
   const { data, loading, refetch } = useApi(
-    () => API.expense.list({ ...filter, per_page: 50 }), [filter.status, filter.category, filter.month, filter.year]
+    () => API.expense.list({ ...filter, per_page: 50 }),
+    [filter.status, filter.category, filter.month, filter.year]
   );
-  const rows       = data?.data || [];
-  const totalAmt   = rows.reduce((s, e) => s + (e.amount || 0), 0);
-  const pendingAmt = rows.filter(e => e.status === "pending").reduce((s, e) => s + (e.amount || 0), 0);
+
+  const rows = data?.data || [];
+  const totalAmt = rows.reduce((s, e) => s + (e.amount || 0), 0);
+  const pendingAmt = rows
+    .filter((e) => e.status === "pending")
+    .reduce((s, e) => s + (e.amount || 0), 0);
   const franchises = frData?.data || [];
 
-  const CATS = ["Ingredients","Salary","Utilities","Maintenance","Marketing","Rent","Equipment","Miscellaneous"];
+  const CATS = [
+    "Ingredients",
+    "Salary",
+    "Utilities",
+    "Maintenance",
+    "Marketing",
+    "Rent",
+    "Equipment",
+    "Miscellaneous",
+  ];
 
-  const openCreate = () => { setForm({ franchise_id: user.franchise_id || "", category: "Ingredients", description: "", amount: "", expense_date: today() }); setModal("create"); };
-  const openEdit   = (r) => { setForm({ ...r }); setModal("edit"); };
+  const openCreate = () => {
+    setForm({
+      franchise_id: user.franchise_id || "",
+      category: "Ingredients",
+      description: "",
+      amount: "",
+      expense_date: today(),
+    });
+    setModal("create");
+  };
+
+  const openEdit = (r) => {
+    setForm({ ...r });
+    setModal("edit");
+  };
 
   const save = async () => {
     setSaving(true);
     try {
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => v != null && fd.append(k, v));
-      if (modal === "create") { await API.expense.create(fd); toast("Expense submitted for approval"); }
-      else { await API.expense.update(form.id, fd); toast("Expense updated"); }
-      setModal(null); refetch();
-    } catch (e) { toast(e.message, "error"); } finally { setSaving(false); }
+
+      if (modal === "create") {
+        await API.expense.create(fd);
+        toast("Expense submitted for approval");
+      } else {
+        await API.expense.update(form.id, fd);
+        toast("Expense updated");
+      }
+
+      setModal(null);
+      refetch();
+    } catch (e) {
+      toast(e.message, "error");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const approve = async (id) => {
-    try { await API.expense.approve(id); toast("Expense approved âœ“"); refetch(); }
-    catch (e) { toast(e.message, "error"); }
+    try {
+      await API.expense.approve(id);
+      toast("Expense approved ✓");
+      refetch();
+    } catch (e) {
+      toast(e.message, "error");
+    }
   };
 
   const reject = async () => {
-    if (!rejReason) { toast("Reason required", "error"); return; }
+    if (!rejReason) {
+      toast("Reason required", "error");
+      return;
+    }
+
     setSaving(true);
-    try { await API.expense.reject(rejectModal.id, rejReason); toast("Expense rejected"); setRM(null); setRejR(""); refetch(); }
-    catch (e) { toast(e.message, "error"); } finally { setSaving(false); }
+    try {
+      await API.expense.reject(rejectModal.id, rejReason);
+      toast("Expense rejected");
+      setRM(null);
+      setRejR("");
+      refetch();
+    } catch (e) {
+      toast(e.message, "error");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const remove = async (id) => {
-    if (!confirm("Delete expense?")) return;
-    try { await API.expense.delete(id); toast("Deleted"); refetch(); }
-    catch (e) { toast(e.message, "error"); }
+    if (!window.confirm("Delete expense?")) return;
+    try {
+      await API.expense.delete(id);
+      toast("Deleted");
+      refetch();
+    } catch (e) {
+      toast(e.message, "error");
+    }
   };
 
-  const EForm = () => <>
-    <Select label="Franchise" value={form.franchise_id || ""} onChange={e => setForm(f => ({ ...f, franchise_id: e.target.value }))}>
-      <option value="">Select Franchise</option>
-      {franchises.map(fr => <option key={fr.id} value={fr.id}>{fr.name}</option>)}
-    </Select>
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-      <Select label="Category" value={form.category || ""} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>
-        {CATS.map(c => <option key={c}>{c}</option>)}
+  const EForm = () => (
+    <>
+      <Select
+        label="Franchise"
+        value={form.franchise_id || ""}
+        onChange={(e) => setForm((f) => ({ ...f, franchise_id: e.target.value }))}
+      >
+        <option value="">Select Franchise</option>
+        {franchises.map((fr) => (
+          <option key={fr.id} value={fr.id}>
+            {fr.name}
+          </option>
+        ))}
       </Select>
-      <Input label="Amount (â‚¹)" type="number" value={form.amount || ""} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder="0.00" />
-    </div>
-    <Textarea label="Description" value={form.description || ""} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Describe this expense..." />
-    <Input label="Expense Date" type="date" value={form.expense_date || ""} onChange={e => setForm(f => ({ ...f, expense_date: e.target.value }))} />
-    <div style={{ marginBottom: 16 }}>
-      <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: C.textMd, fontFamily: FONT_HEAD, letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 6 }}>Receipt (optional)</label>
-      <input type="file" accept="image/*,.pdf" onChange={e => setForm(f => ({ ...f, receipt: e.target.files[0] }))} style={{ color: C.textMd, fontSize: 13, fontFamily: FONT_BODY }} />
-    </div>
-    <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
-      <Btn variant="secondary" onClick={() => setModal(null)}>Cancel</Btn>
-      <Btn loading={saving} onClick={save}>{modal === "create" ? "Submit Expense" : "Save Changes"}</Btn>
-    </div>
-  </>;
 
-  const CAT_COLOR = { Ingredients: "green", Salary: "blue", Utilities: "gray", Maintenance: "yellow", Marketing: "purple", Rent: "red", Equipment: "gold", Miscellaneous: "gray" };
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+        <Select
+          label="Category"
+          value={form.category || ""}
+          onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
+        >
+          {CATS.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </Select>
+
+        <Input
+          label="Amount (₹)"
+          type="number"
+          value={form.amount || ""}
+          onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
+          placeholder="0.00"
+        />
+      </div>
+
+      <Textarea
+        label="Description"
+        value={form.description || ""}
+        onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+        placeholder="Describe this expense..."
+      />
+
+      <Input
+        label="Expense Date"
+        type="date"
+        value={form.expense_date || ""}
+        onChange={(e) => setForm((f) => ({ ...f, expense_date: e.target.value }))}
+      />
+
+      <div style={{ marginBottom: 16 }}>
+        <label
+          style={{
+            display: "block",
+            fontSize: 12,
+            fontWeight: 700,
+            color: C.textMd,
+            fontFamily: FONT_HEAD,
+            letterSpacing: 0.5,
+            textTransform: "uppercase",
+            marginBottom: 6,
+          }}
+        >
+          Receipt (optional)
+        </label>
+        <input
+          type="file"
+          accept="image/*,.pdf"
+          onChange={(e) => setForm((f) => ({ ...f, receipt: e.target.files?.[0] || null }))}
+          style={{ color: C.textMd, fontSize: 13, fontFamily: FONT_BODY }}
+        />
+      </div>
+
+      <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
+        <Btn variant="secondary" onClick={() => setModal(null)}>
+          Cancel
+        </Btn>
+        <Btn loading={saving} onClick={save}>
+          {modal === "create" ? "Submit Expense" : "Save Changes"}
+        </Btn>
+      </div>
+    </>
+  );
+
+  const CAT_COLOR = {
+    Ingredients: "green",
+    Salary: "blue",
+    Utilities: "gray",
+    Maintenance: "yellow",
+    Marketing: "purple",
+    Rent: "red",
+    Equipment: "gold",
+    Miscellaneous: "gray",
+  };
 
   return (
     <div>
-      <PageHeader title="Expenses" subtitle="Track and approve operational expenses" action={<Btn onClick={openCreate}>+ Add Expense</Btn>} />
+      <PageHeader
+        title="Expenses"
+        subtitle="Track and approve operational expenses"
+        action={<Btn onClick={openCreate}>+ Add Expense</Btn>}
+      />
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16, marginBottom: 20 }}>
-        <StatCard label="Total Expenses"    value={fmt(totalAmt)}    icon="ðŸ’¸" color={C.danger} />
-        <StatCard label="Pending Approval"  value={fmt(pendingAmt)}   icon="â³" color={C.warning} />
-        <StatCard label="Approved"          value={fmt(totalAmt - pendingAmt)} icon="âœ…" color={C.success} />
-        <StatCard label="Pending Count"     value={rows.filter(e => e.status === "pending").length} icon="ðŸ“‹" color={C.info} />
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+          gap: 16,
+          marginBottom: 20,
+        }}
+      >
+        <StatCard label="Total Expenses" value={fmt(totalAmt)} icon="💸" color={C.danger} />
+        <StatCard label="Pending Approval" value={fmt(pendingAmt)} icon="⏳" color={C.warning} />
+        <StatCard
+          label="Approved"
+          value={fmt(totalAmt - pendingAmt)}
+          icon="✅"
+          color={C.success}
+        />
+        <StatCard
+          label="Pending Count"
+          value={rows.filter((e) => e.status === "pending").length}
+          icon="📋"
+          color={C.info}
+        />
       </div>
 
-      {/* Filters */}
       <Card style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div style={{ flex: 1, minWidth: 140 }}>
-            <Select label="Status" value={filter.status} onChange={e => setFilter(f => ({ ...f, status: e.target.value }))}>
+            <Select
+              label="Status"
+              value={filter.status}
+              onChange={(e) => setFilter((f) => ({ ...f, status: e.target.value }))}
+            >
               <option value="">All Status</option>
               <option value="pending">Pending</option>
               <option value="approved">Approved</option>
               <option value="rejected">Rejected</option>
             </Select>
           </div>
+
           <div style={{ flex: 1, minWidth: 140 }}>
-            <Select label="Category" value={filter.category} onChange={e => setFilter(f => ({ ...f, category: e.target.value }))}>
+            <Select
+              label="Category"
+              value={filter.category}
+              onChange={(e) => setFilter((f) => ({ ...f, category: e.target.value }))}
+            >
               <option value="">All Categories</option>
-              {CATS.map(c => <option key={c}>{c}</option>)}
+              {CATS.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
             </Select>
           </div>
+
           <div style={{ flex: 1, minWidth: 120 }}>
-            <Select label="Month" value={filter.month} onChange={e => setFilter(f => ({ ...f, month: e.target.value }))}>
-              {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+            <Select
+              label="Month"
+              value={filter.month}
+              onChange={(e) => setFilter((f) => ({ ...f, month: e.target.value }))}
+            >
+              {MONTHS.map((m, i) => (
+                <option key={m} value={i + 1}>
+                  {m}
+                </option>
+              ))}
             </Select>
           </div>
         </div>
       </Card>
 
       <Card>
-        <Table loading={loading} rows={rows} cols={[
-          { key: "description", label: "Description", wrap: true, render: r => <div style={{ maxWidth: 200 }}><p style={{ fontWeight: 600, color: C.text, margin: "0 0 3px", fontFamily: FONT_HEAD, fontSize: 13 }}>{r.description}</p><p style={{ fontSize: 11, color: C.textMd, margin: 0 }}>{r.franchise_name}</p></div> },
-          { key: "category",    label: "Category",   render: r => <Badge color={CAT_COLOR[r.category] || "gray"}>{r.category}</Badge> },
-          { key: "amount",      label: "Amount",     render: r => <span style={{ fontWeight: 800, color: C.text, fontFamily: FONT_HEAD }}>{fmt(r.amount)}</span> },
-          { key: "expense_date",label: "Date",       render: r => <span style={{ color: C.textMd, fontSize: 13 }}>{r.expense_date}</span> },
-          { key: "created_by",  label: "Submitted By",render: r => <span style={{ fontSize: 13, color: C.textMd }}>{r.created_by}</span> },
-          { key: "status",      label: "Status",     render: r => <div>
-            <Badge color={r.status === "approved" ? "green" : r.status === "rejected" ? "red" : "yellow"}>{r.status}</Badge>
-            {r.status === "approved" && r.approved_by && <p style={{ fontSize: 10, color: C.textSm, margin: "3px 0 0" }}>by {r.approved_by}</p>}
-            {r.status === "rejected" && r.rejection_reason && <p style={{ fontSize: 10, color: C.danger, margin: "3px 0 0", maxWidth: 140 }}>{r.rejection_reason}</p>}
-          </div> },
-          { key: "actions",     label: "",           render: r => <div style={{ display: "flex", gap: 6 }}>
-            {r.status === "pending" && hasPerm("canApproveExpenses") && <>
-              <Btn variant="success" size="sm" onClick={() => approve(r.id)}>âœ“ Approve</Btn>
-              <Btn variant="danger"  size="sm" onClick={() => { setRM(r); setRejR(""); }}>âœ• Reject</Btn>
-            </>}
-            {r.status === "pending" && <Btn variant="secondary" size="sm" onClick={() => openEdit(r)}>Edit</Btn>}
-            {hasPerm("canApproveExpenses") && <Btn variant="danger" size="sm" onClick={() => remove(r.id)}>ðŸ—‘</Btn>}
-          </div> },
-        ]} />
+        <Table
+          loading={loading}
+          rows={rows}
+          cols={[
+            {
+              key: "description",
+              label: "Description",
+              wrap: true,
+              render: (r) => (
+                <div style={{ maxWidth: 200 }}>
+                  <p
+                    style={{
+                      fontWeight: 600,
+                      color: C.text,
+                      margin: "0 0 3px",
+                      fontFamily: FONT_HEAD,
+                      fontSize: 13,
+                    }}
+                  >
+                    {r.description}
+                  </p>
+                  <p style={{ fontSize: 11, color: C.textMd, margin: 0 }}>{r.franchise_name}</p>
+                </div>
+              ),
+            },
+            {
+              key: "category",
+              label: "Category",
+              render: (r) => (
+                <Badge color={CAT_COLOR[r.category] || "gray"}>{r.category}</Badge>
+              ),
+            },
+            {
+              key: "amount",
+              label: "Amount",
+              render: (r) => (
+                <span style={{ fontWeight: 800, color: C.text, fontFamily: FONT_HEAD }}>
+                  {fmt(r.amount)}
+                </span>
+              ),
+            },
+            {
+              key: "expense_date",
+              label: "Date",
+              render: (r) => (
+                <span style={{ color: C.textMd, fontSize: 13 }}>{r.expense_date}</span>
+              ),
+            },
+            {
+              key: "created_by",
+              label: "Submitted By",
+              render: (r) => (
+                <span style={{ fontSize: 13, color: C.textMd }}>{r.created_by}</span>
+              ),
+            },
+            {
+              key: "status",
+              label: "Status",
+              render: (r) => (
+                <div>
+                  <Badge
+                    color={
+                      r.status === "approved"
+                        ? "green"
+                        : r.status === "rejected"
+                        ? "red"
+                        : "yellow"
+                    }
+                  >
+                    {r.status}
+                  </Badge>
+                  {r.status === "approved" && r.approved_by && (
+                    <p style={{ fontSize: 10, color: C.textSm, margin: "3px 0 0" }}>
+                      by {r.approved_by}
+                    </p>
+                  )}
+                  {r.status === "rejected" && r.rejection_reason && (
+                    <p
+                      style={{
+                        fontSize: 10,
+                        color: C.danger,
+                        margin: "3px 0 0",
+                        maxWidth: 140,
+                      }}
+                    >
+                      {r.rejection_reason}
+                    </p>
+                  )}
+                </div>
+              ),
+            },
+            {
+              key: "actions",
+              label: "",
+              render: (r) => (
+                <div style={{ display: "flex", gap: 6 }}>
+                  {r.status === "pending" && hasPerm("canApproveExpenses") && (
+                    <>
+                      <Btn variant="success" size="sm" onClick={() => approve(r.id)}>
+                        ✓ Approve
+                      </Btn>
+                      <Btn
+                        variant="danger"
+                        size="sm"
+                        onClick={() => {
+                          setRM(r);
+                          setRejR("");
+                        }}
+                      >
+                        ✕ Reject
+                      </Btn>
+                    </>
+                  )}
+
+                  {r.status === "pending" && (
+                    <Btn variant="secondary" size="sm" onClick={() => openEdit(r)}>
+                      Edit
+                    </Btn>
+                  )}
+
+                  {hasPerm("canApproveExpenses") && (
+                    <Btn variant="danger" size="sm" onClick={() => remove(r.id)}>
+                      🗑
+                    </Btn>
+                  )}
+                </div>
+              ),
+            },
+          ]}
+        />
       </Card>
 
-      <Modal open={!!modal} onClose={() => setModal(null)} title={modal === "create" ? "Add Expense" : "Edit Expense"} width={600}><EForm /></Modal>
+      <Modal
+        open={!!modal}
+        onClose={() => setModal(null)}
+        title={modal === "create" ? "Add Expense" : "Edit Expense"}
+        width={600}
+      >
+        <EForm />
+      </Modal>
+
       <Modal open={!!rejectModal} onClose={() => setRM(null)} title="Reject Expense">
-        <p style={{ color: C.textMd, fontFamily: FONT_BODY, marginBottom: 16 }}>Rejecting: <strong style={{ color: C.text }}>{rejectModal?.description}</strong> ({fmt(rejectModal?.amount)})</p>
-        <Textarea label="Rejection Reason *" value={rejReason} onChange={e => setRejR(e.target.value)} placeholder="Explain why this expense is rejected..." />
+        <p style={{ color: C.textMd, fontFamily: FONT_BODY, marginBottom: 16 }}>
+          Rejecting: <strong style={{ color: C.text }}>{rejectModal?.description}</strong> (
+          {fmt(rejectModal?.amount)})
+        </p>
+
+        <Textarea
+          label="Rejection Reason *"
+          value={rejReason}
+          onChange={(e) => setRejR(e.target.value)}
+          placeholder="Explain why this expense is rejected..."
+        />
+
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
-          <Btn variant="secondary" onClick={() => setRM(null)}>Cancel</Btn>
-          <Btn variant="danger" loading={saving} onClick={reject}>Reject Expense</Btn>
+          <Btn variant="secondary" onClick={() => setRM(null)}>
+            Cancel
+          </Btn>
+          <Btn variant="danger" loading={saving} onClick={reject}>
+            Reject Expense
+          </Btn>
         </div>
       </Modal>
     </div>
@@ -1274,107 +1786,327 @@ function ExpensesPage() {
 function SalaryPage() {
   const { user, hasPerm } = useAuth();
   const { toast } = useToast();
-  const [modal, setModal]      = useState(null);
-  const [form, setForm]        = useState({});
-  const [saving, setSaving]    = useState(false);
-  const [selected, setSelected]= useState([]);
-  const [month, setMonth]      = useState(new Date().getMonth() + 1);
-  const [year, setYear]        = useState(new Date().getFullYear());
+  const [modal, setModal] = useState(null);
+  const [form, setForm] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [selected, setSelected] = useState([]);
+  const [month, setMonth] = useState(new Date().getMonth() + 1);
+  const [year, setYear] = useState(new Date().getFullYear());
 
-  const { data: frData }  = useApi(() => API.franchise.list());
+  const { data: frData } = useApi(() => API.franchise.list());
   const { data: empData } = useApi(() => API.employee.list({ per_page: 100 }));
   const { data, loading, refetch } = useApi(
-    () => API.salary.list({ month, year, per_page: 100 }), [month, year]
+    () => API.salary.list({ month, year, per_page: 100 }),
+    [month, year]
   );
-  const rows       = data?.data || [];
+
+  const rows = data?.data || [];
   const franchises = frData?.data || [];
-  const employees  = empData?.data || [];
-  const totalPaid  = rows.filter(r => r.status === "paid").reduce((s, r) => s + (r.net_salary || 0), 0);
-  const totalPend  = rows.filter(r => r.status === "pending").reduce((s, r) => s + (r.net_salary || 0), 0);
+  const employees = empData?.data || [];
+  const totalPaid = rows
+    .filter((r) => r.status === "paid")
+    .reduce((s, r) => s + (r.net_salary || 0), 0);
+  const totalPend = rows
+    .filter((r) => r.status === "pending")
+    .reduce((s, r) => s + (r.net_salary || 0), 0);
 
   const generate = async () => {
-    if (!form.franchise_id) { toast("Select a franchise", "error"); return; }
+    if (!form.franchise_id) {
+      toast("Select a franchise", "error");
+      return;
+    }
+
     setSaving(true);
-    try { const d = await API.salary.generate({ franchise_id: form.franchise_id, month, year }); toast(`Generated ${d.created_count} salary records`); setModal(null); refetch(); }
-    catch (e) { toast(e.message, "error"); } finally { setSaving(false); }
+    try {
+      const d = await API.salary.generate({
+        franchise_id: form.franchise_id,
+        month,
+        year,
+      });
+      toast(`Generated ${d.created_count} salary records`);
+      setModal(null);
+      refetch();
+    } catch (e) {
+      toast(e.message, "error");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const markPaid = async (id) => {
-    try { await API.salary.markPaid(id, "bank_transfer"); toast("Marked as paid"); refetch(); }
-    catch (e) { toast(e.message, "error"); }
+    try {
+      await API.salary.markPaid(id, "bank_transfer");
+      toast("Marked as paid");
+      refetch();
+    } catch (e) {
+      toast(e.message, "error");
+    }
   };
 
   const bulkPay = async () => {
-    if (!selected.length) { toast("Select records first", "error"); return; }
+    if (!selected.length) {
+      toast("Select records first", "error");
+      return;
+    }
+
     setSaving(true);
-    try { await API.salary.bulk(selected, "bank_transfer"); toast(`${selected.length} records paid`); setSelected([]); refetch(); }
-    catch (e) { toast(e.message, "error"); } finally { setSaving(false); }
+    try {
+      await API.salary.bulk(selected, "bank_transfer");
+      toast(`${selected.length} records paid`);
+      setSelected([]);
+      refetch();
+    } catch (e) {
+      toast(e.message, "error");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const toggle = (id) => setSelected(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]);
+  const toggle = (id) =>
+    setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+
+  const pendingRows = rows.filter((r) => r.status === "pending");
+  const allPendingSelected =
+    pendingRows.length > 0 && selected.length === pendingRows.length;
 
   return (
     <div>
-      <PageHeader title="Salary Management" subtitle={`${MONTHS[month - 1]} ${year} payroll`}
-        action={<div style={{ display: "flex", gap: 10 }}>
-          {selected.length > 0 && <Btn variant="success" loading={saving} onClick={bulkPay}>Pay {selected.length} Selected</Btn>}
-          {hasPerm("canManageSalary") && <Btn onClick={() => { setForm({ franchise_id: user.franchise_id || "" }); setModal("generate"); }}>Generate Salaries</Btn>}
-        </div>} />
+      <PageHeader
+        title="Salary Management"
+        subtitle={`${MONTHS[month - 1]} ${year} payroll`}
+        action={
+          <div style={{ display: "flex", gap: 10 }}>
+            {selected.length > 0 && (
+              <Btn variant="success" loading={saving} onClick={bulkPay}>
+                Pay {selected.length} Selected
+              </Btn>
+            )}
+            {hasPerm("canManageSalary") && (
+              <Btn
+                onClick={() => {
+                  setForm({ franchise_id: user.franchise_id || "" });
+                  setModal("generate");
+                }}
+              >
+                Generate Salaries
+              </Btn>
+            )}
+          </div>
+        }
+      />
 
       <div style={{ display: "flex", gap: 10, marginBottom: 20, alignItems: "center" }}>
-        <Select value={month} onChange={e => setMonth(Number(e.target.value))} style={{ width: 130 }}>
-          {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+        <Select
+          value={month}
+          onChange={(e) => setMonth(Number(e.target.value))}
+          style={{ width: 130 }}
+        >
+          {MONTHS.map((m, i) => (
+            <option key={m} value={i + 1}>
+              {m}
+            </option>
+          ))}
         </Select>
-        <Select value={year} onChange={e => setYear(Number(e.target.value))} style={{ width: 100 }}>
-          {[2024, 2025, 2026].map(y => <option key={y}>{y}</option>)}
+
+        <Select
+          value={year}
+          onChange={(e) => setYear(Number(e.target.value))}
+          style={{ width: 100 }}
+        >
+          {[2024, 2025, 2026].map((y) => (
+            <option key={y}>{y}</option>
+          ))}
         </Select>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16, marginBottom: 20 }}>
-        <StatCard label="Total Payroll"  value={fmt(totalPaid + totalPend)} icon="ðŸ’¼" color={C.primary} />
-        <StatCard label="Paid"          value={fmt(totalPaid)}              icon="âœ…" color={C.success} sub={`${rows.filter(r => r.status === "paid").length} employees`} />
-        <StatCard label="Pending"       value={fmt(totalPend)}              icon="â³" color={C.warning} sub={`${rows.filter(r => r.status === "pending").length} employees`} />
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+          gap: 16,
+          marginBottom: 20,
+        }}
+      >
+        <StatCard label="Total Payroll" value={fmt(totalPaid + totalPend)} icon="💼" color={C.primary} />
+        <StatCard
+          label="Paid"
+          value={fmt(totalPaid)}
+          icon="✅"
+          color={C.success}
+          sub={`${rows.filter((r) => r.status === "paid").length} employees`}
+        />
+        <StatCard
+          label="Pending"
+          value={fmt(totalPend)}
+          icon="⏳"
+          color={C.warning}
+          sub={`${rows.filter((r) => r.status === "pending").length} employees`}
+        />
       </div>
 
       <Card>
-        {rows.filter(r => r.status === "pending").length > 0 && hasPerm("canManageSalary") && (
+        {pendingRows.length > 0 && hasPerm("canManageSalary") && (
           <div style={{ marginBottom: 16, display: "flex", gap: 10, alignItems: "center" }}>
-            <input type="checkbox" onChange={e => setSelected(e.target.checked ? rows.filter(r => r.status === "pending").map(r => r.id) : [])} checked={selected.length === rows.filter(r => r.status === "pending").length && rows.filter(r => r.status === "pending").length > 0} style={{ width: 16, height: 16, cursor: "pointer" }} />
-            <span style={{ fontSize: 13, color: C.textMd, fontFamily: FONT_BODY }}>Select all pending</span>
+            <input
+              type="checkbox"
+              onChange={(e) =>
+                setSelected(e.target.checked ? pendingRows.map((r) => r.id) : [])
+              }
+              checked={allPendingSelected}
+              style={{ width: 16, height: 16, cursor: "pointer" }}
+            />
+            <span style={{ fontSize: 13, color: C.textMd, fontFamily: FONT_BODY }}>
+              Select all pending
+            </span>
           </div>
         )}
-        <Table loading={loading} rows={rows} cols={[
-          { key: "select", label: "", render: r => r.status === "pending" && hasPerm("canManageSalary") ? (
-            <input type="checkbox" checked={selected.includes(r.id)} onChange={() => toggle(r.id)} style={{ width: 16, height: 16, cursor: "pointer" }} />
-          ) : null },
-          { key: "employee", label: "Employee", render: r => <div><p style={{ fontWeight: 700, color: C.text, margin: "0 0 2px", fontFamily: FONT_HEAD }}>{r.employee?.user?.name || "â€”"}</p><p style={{ fontSize: 12, color: C.textMd, margin: 0 }}>{r.employee?.designation}</p></div> },
-          { key: "franchise", label: "Franchise", render: r => <span style={{ fontSize: 13, color: C.textMd }}>{r.franchise?.name}</span> },
-          { key: "base_salary", label: "Base",       render: r => fmt(r.base_salary) },
-          { key: "bonus",       label: "Bonus",      render: r => r.bonus > 0 ? <span style={{ color: C.success }}>+{fmt(r.bonus)}</span> : <span style={{ color: C.textSm }}>â€”</span> },
-          { key: "deductions",  label: "Deductions", render: r => r.deductions > 0 ? <span style={{ color: C.danger }}>-{fmt(r.deductions)}</span> : <span style={{ color: C.textSm }}>â€”</span> },
-          { key: "net_salary",  label: "Net Salary", render: r => <span style={{ fontWeight: 800, color: C.text, fontFamily: FONT_HEAD }}>{fmt(r.net_salary)}</span> },
-          { key: "status",      label: "Status",     render: r => <div><Badge color={r.status === "paid" ? "green" : "yellow"}>{r.status}</Badge>{r.paid_on && <p style={{ fontSize: 10, color: C.textSm, margin: "2px 0 0" }}>Paid {r.paid_on}</p>}</div> },
-          { key: "actions",     label: "",           render: r => hasPerm("canManageSalary") && r.status === "pending" && (
-            <Btn variant="success" size="sm" onClick={() => markPaid(r.id)}>Mark Paid</Btn>
-          ) },
-        ]} empty="No salary records. Generate salaries first." />
+
+        <Table
+          loading={loading}
+          rows={rows}
+          cols={[
+            {
+              key: "select",
+              label: "",
+              render: (r) =>
+                r.status === "pending" && hasPerm("canManageSalary") ? (
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(r.id)}
+                    onChange={() => toggle(r.id)}
+                    style={{ width: 16, height: 16, cursor: "pointer" }}
+                  />
+                ) : null,
+            },
+            {
+              key: "employee",
+              label: "Employee",
+              render: (r) => (
+                <div>
+                  <p
+                    style={{
+                      fontWeight: 700,
+                      color: C.text,
+                      margin: "0 0 2px",
+                      fontFamily: FONT_HEAD,
+                    }}
+                  >
+                    {r.employee?.user?.name || "—"}
+                  </p>
+                  <p style={{ fontSize: 12, color: C.textMd, margin: 0 }}>
+                    {r.employee?.designation}
+                  </p>
+                </div>
+              ),
+            },
+            {
+              key: "franchise",
+              label: "Franchise",
+              render: (r) => (
+                <span style={{ fontSize: 13, color: C.textMd }}>{r.franchise?.name}</span>
+              ),
+            },
+            {
+              key: "base_salary",
+              label: "Base",
+              render: (r) => fmt(r.base_salary),
+            },
+            {
+              key: "bonus",
+              label: "Bonus",
+              render: (r) =>
+                r.bonus > 0 ? (
+                  <span style={{ color: C.success }}>+{fmt(r.bonus)}</span>
+                ) : (
+                  <span style={{ color: C.textSm }}>—</span>
+                ),
+            },
+            {
+              key: "deductions",
+              label: "Deductions",
+              render: (r) =>
+                r.deductions > 0 ? (
+                  <span style={{ color: C.danger }}>-{fmt(r.deductions)}</span>
+                ) : (
+                  <span style={{ color: C.textSm }}>—</span>
+                ),
+            },
+            {
+              key: "net_salary",
+              label: "Net Salary",
+              render: (r) => (
+                <span style={{ fontWeight: 800, color: C.text, fontFamily: FONT_HEAD }}>
+                  {fmt(r.net_salary)}
+                </span>
+              ),
+            },
+            {
+              key: "status",
+              label: "Status",
+              render: (r) => (
+                <div>
+                  <Badge color={r.status === "paid" ? "green" : "yellow"}>{r.status}</Badge>
+                  {r.paid_on && (
+                    <p style={{ fontSize: 10, color: C.textSm, margin: "2px 0 0" }}>
+                      Paid {r.paid_on}
+                    </p>
+                  )}
+                </div>
+              ),
+            },
+            {
+              key: "actions",
+              label: "",
+              render: (r) =>
+                hasPerm("canManageSalary") &&
+                r.status === "pending" && (
+                  <Btn variant="success" size="sm" onClick={() => markPaid(r.id)}>
+                    Mark Paid
+                  </Btn>
+                ),
+            },
+          ]}
+          empty="No salary records. Generate salaries first."
+        />
       </Card>
 
-      <Modal open={modal === "generate"} onClose={() => setModal(null)} title="Generate Monthly Salaries">
-        <p style={{ color: C.textMd, fontFamily: FONT_BODY, marginBottom: 16 }}>This will create salary records for all active employees in the selected franchise for {MONTHS[month - 1]} {year}.</p>
-        <Select label="Franchise" value={form.franchise_id || ""} onChange={e => setForm(f => ({ ...f, franchise_id: e.target.value }))}>
+      <Modal
+        open={modal === "generate"}
+        onClose={() => setModal(null)}
+        title="Generate Monthly Salaries"
+      >
+        <p style={{ color: C.textMd, fontFamily: FONT_BODY, marginBottom: 16 }}>
+          This will create salary records for all active employees in the selected franchise for{" "}
+          {MONTHS[month - 1]} {year}.
+        </p>
+
+        <Select
+          label="Franchise"
+          value={form.franchise_id || ""}
+          onChange={(e) => setForm((f) => ({ ...f, franchise_id: e.target.value }))}
+        >
           <option value="">Select Franchise</option>
-          {franchises.map(fr => <option key={fr.id} value={fr.id}>{fr.name}</option>)}
+          {franchises.map((fr) => (
+            <option key={fr.id} value={fr.id}>
+              {fr.name}
+            </option>
+          ))}
         </Select>
+
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
-          <Btn variant="secondary" onClick={() => setModal(null)}>Cancel</Btn>
-          <Btn loading={saving} onClick={generate}>Generate</Btn>
+          <Btn variant="secondary" onClick={() => setModal(null)}>
+            Cancel
+          </Btn>
+          <Btn loading={saving} onClick={generate}>
+            Generate
+          </Btn>
         </div>
       </Modal>
     </div>
   );
 }
 
+  
 // â”€â”€â”€ DAILY SALES PAGE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function SalesPage() {
   const { user, hasPerm } = useAuth();
@@ -1406,7 +2138,7 @@ function SalesPage() {
   };
 
   const remove = async (id) => {
-    if (!confirm("Delete this sale record?")) return;
+    if (!window.confirm("Delete this sale record?")) return;
     try { await API.sales.delete(id); toast("Deleted"); refetch(); }
     catch (e) { toast(e.message, "error"); }
   };
@@ -1750,7 +2482,7 @@ function UsersPage() {
   };
 
   const remove = async (id) => {
-    if (!confirm("Delete user?")) return;
+    if (!window.confirm("Delete user?")) return;
     try { await API.users.delete(id); toast("Deleted"); refetch(); }
     catch (e) { toast(e.message, "error"); }
   };
